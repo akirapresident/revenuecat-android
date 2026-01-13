@@ -61,11 +61,18 @@ class _OAuthWebViewScreenState extends State<OAuthWebViewScreen> {
   void _handleUrlChange(String url) {
     final uri = Uri.parse(url);
     
-    // Verificar se é o redirect URI com código
-    if (uri.scheme == 'revenuecatmobile' && 
+    // Verificar se é o redirect URI com código (HTTPS ou custom scheme)
+    final isCustomScheme = uri.scheme == 'revenuecatmobile' && 
         uri.host == 'oauth' && 
-        uri.path == '/callback') {
-      
+        uri.path == '/callback';
+    
+    // Para HTTPS: verificar se a URL contém o caminho de callback OAuth
+    // Isso funciona com GitHub Pages: https://akirapresident.github.io/revenuecat-android/oauth/callback
+    final isHttpsCallback = uri.scheme == 'https' && 
+        uri.host == 'akirapresident.github.io' &&
+        uri.path.contains('/oauth/callback');
+    
+    if (isCustomScheme || isHttpsCallback) {
       final code = uri.queryParameters['code'];
       final error = uri.queryParameters['error'];
       
